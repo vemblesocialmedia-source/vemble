@@ -39,6 +39,8 @@ export class PostsRepository {
     private _tags: PrismaRepository<'tags'>,
     private _tagsPosts: PrismaRepository<'tagsPosts'>,
     private _errors: PrismaRepository<'errors'>,
+    private _credits: PrismaRepository<'credits'>,
+    private _notifications: PrismaRepository<'notifications'>,
     private _encryptionService: EncryptionService
   ) {}
 
@@ -1609,6 +1611,39 @@ export class PostsRepository {
             type: true,
           },
         },
+      },
+    });
+  }
+
+  async getMonthlyCaptionUsage(orgId: string, fromDate: Date): Promise<number> {
+    const res = await this._credits.model.credits.aggregate({
+      where: {
+        organizationId: orgId,
+        type: 'ai_captions',
+        createdAt: { gte: fromDate },
+      },
+      _sum: { credits: true },
+    });
+    return res._sum.credits || 0;
+  }
+
+  recordCaptionCredit(orgId: string, source: string) {
+    return this._credits.model.credits.create({
+      data: {
+        organizationId: orgId,
+        credits: 1,
+        type: 'ai_captions',
+        source,
+      },
+    });
+  }
+
+  createOrgNotification(orgId: string, content: string, link?: string) {
+    return this._notifications.model.notifications.create({
+      data: {
+        organizationId: orgId,
+        content,
+        link,
       },
     });
   }

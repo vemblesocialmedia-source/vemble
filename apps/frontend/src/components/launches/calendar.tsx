@@ -1247,6 +1247,7 @@ export const CalendarItem: FC<{
   } = props;
   const { disableXAnalytics } = useVariables();
   const user = useUser();
+  const fetch = useFetch();
   const brandMark = isBrandMark(post.integration?.providerIdentifier);
   const reconnectSuggested = useReconnectSuggested('calendar');
   const channel = integrations.find((p) => p.id === post.integration?.id);
@@ -1255,7 +1256,17 @@ export const CalendarItem: FC<{
     user?.impersonate &&
     post.creationMethod &&
     post.creationMethod !== 'UNKNOWN';
-  const preview = useCallback(() => {
+  const preview = useCallback(async () => {
+    try {
+      const res = await fetch('/posts/' + post.id + '/approval-link');
+      const data = await res.json();
+      if (res.ok && data?.path) {
+        window.open(data.path, '_blank');
+        return;
+      }
+    } catch {
+      // fall back to basic preview URL
+    }
     window.open(`/p/` + post.id + '?share=true', '_blank');
   }, [post]);
   const [{ opacity }, dragRef] = useDrag(

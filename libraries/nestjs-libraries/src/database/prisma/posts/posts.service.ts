@@ -1,5 +1,6 @@
 import {
   BadRequestException,
+  HttpException,
   Injectable,
   NotFoundException,
   ValidationPipe,
@@ -68,6 +69,15 @@ import { postContentPlainText } from '@gitroom/helpers/utils/sanitize.post.conte
 import { CreatePublicCommentDto } from '@gitroom/nestjs-libraries/dtos/comments/add.comment.dto';
 import { countLength } from '@gitroom/helpers/utils/count.length';
 import { AutomationService } from '@gitroom/nestjs-libraries/database/prisma/automations/automation.service';
+import {
+  BrandVoiceDto,
+  ClientApprovalDecisionDto,
+  DEFAULT_BRAND_VOICE,
+  GenerateAiCaptionDto,
+  generateVembleCaption,
+  signApprovalToken,
+  verifyApprovalToken,
+} from '@gitroom/nestjs-libraries/openai/vemble.caption.helper';
 
 type PostWithConditionals = Post & {
   integration?: Integration;
@@ -2115,5 +2125,162 @@ export class PostsService {
 
   deleteTag(id: string, orgId: string) {
     return this._postRepository.deleteTag(id, orgId);
+  }
+
+  getMonthlyCaptionLimit(): number {
+    return Math.max(1, Number(process.env.VEMBLE_MONTHLY_CAPTION_CREDITS) || 200);
+  }
+
+  async getBrandVoice(orgId: string) {
+    try {
+      const raw = await ioRedis.get(`vemble:brand-voice:${orgId}`);
+      if (!raw) return { ...DEFAULT_BRAND_VOICE };
+      const parsed = JSON.parse(raw);
+      return {
+        brandName: String(parsed?.brandName ?? DEFAULT_BRAND_VOICE.brandName),
+        tone: String(parsed?.tone ?? DEFAULT_BRAND_VOICE.tone),
+        deliveryNote: String(
+          parsed?.deliveryNote ?? DEFAULT_BRAND_VOICE.deliveryNote
+        ),
+        ctaStyle: String(parsed?.ctaStyle ?? DEFAULT_BRAND_VOICE.ctaStyle),
+        forbiddenWords: String(
+          parsed?.forbiddenWords ?? DEFAULT_BRAND_VOICE.forbiddenWords
+        ),
+      };
+    } catch {
+      return { ...DEFAULT_BRAND_VOICE };
+    }
+  }
+
+  async saveBrandVoice(orgId: string, dto: BrandVoiceDto) {
+    const current = await this.getBrandVoice(orgId);
+    const merged = {
+      brandName:
+        dto.brandName !== undefined ? dto.brandName.trim() : current.brandName,
+      tone: dto.tone !== undefined ? dto.tone.trim() : current.tone,
+      deliveryNote:
+        dto.deliveryNote !== undefined
+          ? dto.deliveryNote.trim()
+          : current.deliveryNote,
+      ctaStyle:
+        dto.ctaStyle !== undefined ? dto.ctaStyle.trim() : current.ctaStyle,
+      forbiddenWords:
+        dto.forbiddenWords !== undefined
+          ? dto.forbiddenWords.trim()
+          : current.forbiddenWords,
+    };
+    await ioRedis.set(`vemble:brand-voice:${orgId}`, JSON.stringify(merged));
+    return { brandVoice: merged };
+  }
+
+  async getAiCaptionStatus(orgId: string) {
+    const startOfMonth = dayjs.utc().startOf('month').toDate();
+    const [used, brandVoice] = await Promise.all([
+      this._postRepository.getMonthlyCaptionUsage(orgId, startOfMonth),
+      this.getBrandVoice(orgId),
+    ]);
+    const limit = this.getMonthlyCaptionLimit();
+    return {
+      used,
+      limit,
+      remaining: Math.max(0, limit - used),
+      brandVoice,
+    };
+  }
+
+  async generateAiCaption(orgId: string, dto: GenerateAiCaptionDto) {
+    const status = await this.getAiCaptionStatus(orgId);
+    if (status.remaining <= 0) {
+      throw new HttpException('Monthly AI caption limit reached.', 429);
+    }
+    const generated = await generateVembleCaption({
+      language: dto.language,
+      topic: dto.topic,
+      draftText: dto.draftText,
+      platform: dto.platform,
+      brandVoice: status.brandVoice,
+    });
+    await this._postRepository.recordCaptionCredit(orgId, dto.language);
+    const used = status.used + 1;
+    return {
+      ...generated,
+      used,
+      limit: status.limit,
+      remaining: Math.max(0, status.limit - used),
+    };
+  }
+
+  async getApprovalLink(orgId: string, postId: string) {
+    const posts = await this.getPostsRecursively(postId, true, orgId);
+    if (!posts.length) {
+      throw new NotFoundException('Post not found');
+    }
+    const rootId = posts[0].id;
+    const token = signApprovalToken(rootId, orgId);
+    return {
+      postId: rootId,
+      token,
+      path: `/p/${rootId}?share=true&token=${token}`,
+      clientPath: `/p/${rootId}?token=${token}`,
+    };
+  }
+
+  async applyClientDecision(previewId: string, dto: ClientApprovalDecisionDto) {
+    const posts = await this.getPostsRecursively(previewId, true);
+    if (!posts.length) {
+      throw new NotFoundException('Post not found');
+    }
+    const root = posts[0];
+    if (!verifyApprovalToken(root.id, root.organizationId, dto.token)) {
+      throw new HttpException('Invalid or expired approval link', 403);
+    }
+    if (dto.decision === 'changes' && !dto.note?.trim()) {
+      throw new BadRequestException(
+        'Please add a short note explaining what should change.'
+      );
+    }
+
+    const actor = dto.clientName?.trim() || 'Client';
+    const note = dto.note?.trim() || '';
+
+    if (dto.decision === 'approve') {
+      for (const p of posts) {
+        if (p.state === 'DRAFT') {
+          await this.changePostStatus(p.organizationId, p.id, 'schedule');
+        }
+      }
+      await this._postRepository.createComment(
+        root.organizationId,
+        null,
+        root.id,
+        `✅ Approved for publishing${note ? ` — ${note}` : ''}`,
+        { displayName: actor }
+      );
+      await this._postRepository.createOrgNotification(
+        root.organizationId,
+        `✅ ${actor} approved a post — moved to Scheduled queue.`,
+        `/p/${root.id}`
+      );
+      return { ok: true, state: 'QUEUE', decision: 'approve' };
+    }
+
+    for (const p of posts) {
+      if (p.state === 'QUEUE') {
+        await this.changePostStatus(p.organizationId, p.id, 'draft');
+      }
+    }
+    await this._postRepository.createComment(
+      root.organizationId,
+      null,
+      root.id,
+      `✏️ Changes requested: ${note}`,
+      { displayName: actor }
+    );
+    await this._postRepository.createOrgNotification(
+      root.organizationId,
+      `✏️ ${actor} requested changes on a post: ${note.slice(0, 80)}`,
+      `/p/${root.id}`
+    );
+    return { ok: true, state: 'DRAFT', decision: 'changes' };
   }
 }
