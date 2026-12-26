@@ -1,0 +1,33 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    env:
+      NODE_OPTIONS: --max-old-space-size=4096
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.6.1
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.24.0
+          cache: pnpm
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Generate Prisma client
+        run: pnpm run prisma-generate
+      - name: Typecheck frontend
+        run: pnpm --filter ./apps/frontend exec tsc --noEmit
+      - name: Build backend
+        run: pnpm --filter ./apps/backend run build
+      - name: Build orchestrator
+        run: pnpm --filter ./apps/orchestrator run build
+      - name: Validate production Docker Compose config
+        run: docker compose -f deploy/docker-compose.prod.yml --env-file deploy/.env.prod.example config --quiet
