@@ -1,6 +1,46 @@
-import { FC } from 'react';
+'use client';
+
+import { FC, useEffect, useRef, useState } from 'react';
 import clsx from 'clsx';
 import { useT } from '@gitroom/react/translation/get.transation.service.client';
+
+const useAnimatedNumber = (target: number, duration = 420) => {
+  const [display, setDisplay] = useState(target);
+  const prevRef = useRef(target);
+
+  useEffect(() => {
+    const prefersReduced =
+      typeof window !== 'undefined' &&
+      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReduced || !Number.isFinite(target)) {
+      prevRef.current = target;
+      setDisplay(target);
+      return;
+    }
+
+    const from = prevRef.current;
+    prevRef.current = target;
+    if (from === target) {
+      setDisplay(target);
+      return;
+    }
+
+    let rafId = 0;
+    const start = performance.now();
+    const tick = (now: number) => {
+      const progress = Math.min((now - start) / duration, 1);
+      const eased = 1 - Math.pow(1 - progress, 3);
+      setDisplay(from + (target - from) * eased);
+      if (progress < 1) {
+        rafId = requestAnimationFrame(tick);
+      }
+    };
+    rafId = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(rafId);
+  }, [target, duration]);
+
+  return display;
+};
 
 export interface AnalyticsBreakdownItem {
   label: string;
@@ -149,6 +189,7 @@ export const MetricTile: FC<{
   className?: string;
 }> = ({ metric, selected, onClick, className: extraClassName }) => {
   const value = metricTotal(metric);
+  const animatedValue = useAnimatedNumber(value);
   const className = clsx(
     extraClassName,
     'relative flex flex-col gap-[6px] p-[16px] min-w-0 text-start bg-newTableHeader',
@@ -165,7 +206,7 @@ export const MetricTile: FC<{
         className="text-[26px] leading-[32px] font-[600] tabular-nums"
         title={formatMetric(value, metric, false)}
       >
-        {formatMetric(value, metric)}
+        {formatMetric(animatedValue, metric)}
       </div>
       <div className="flex items-center gap-[6px] min-h-[18px] text-[12px] text-textItemBlur min-w-0">
         <TileContext metric={metric} value={value} />
