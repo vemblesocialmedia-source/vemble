@@ -21,6 +21,14 @@ import { PlatformIcon } from '@gitroom/frontend/components/ui/platform.icon.comp
 import copy from 'copy-to-clipboard';
 import { capitalize } from 'lodash';
 const resolver = classValidatorResolver(ApiKeyDto);
+const MVP_CHANNELS = [
+  'facebook',
+  'instagram',
+  'instagram-standalone',
+  'tiktok',
+  'tiktok-business',
+  'youtube',
+];
 
 export const useAddProvider = (update?: () => void, invite?: boolean) => {
   const modal = useModals();
@@ -716,6 +724,7 @@ export const AddProviderComponent: FC<{
         >
           {social
             .filter((item) => {
+              if (!MVP_CHANNELS.includes(item.identifier)) return false;
               if (!props.invite) {
                 return true;
               }

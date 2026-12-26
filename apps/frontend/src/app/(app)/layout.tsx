@@ -37,6 +37,9 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
     <html>
       <head>
         <link rel="icon" href="/favicon.ico" sizes="any" />
+        <title>Vemble</title>
+        <meta name="theme-color" content="#f1efea" />
+        <link rel="manifest" href="/manifest.webmanifest" />
         {!!process.env.DATAFAST_WEBSITE_ID && (
           <Script
             data-website-id={process.env.DATAFAST_WEBSITE_ID}
