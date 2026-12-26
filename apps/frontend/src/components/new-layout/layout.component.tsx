@@ -118,6 +118,23 @@ export const LayoutComponent = ({ children }: { children: ReactNode }) => {
                         onClick={() => setMenuOpen(false)}
                       />
                     )}
+                    {menuOpen && (
+                      <div
+                        className="vemble-more-sheet"
+                        onClick={(e) => e.stopPropagation()}
+                      >
+                        <a href="/settings">Settings</a>
+                        <a href="/media">Media</a>
+                        <a href="/analytics">Analytics</a>
+                        <a
+                          href="https://github.com/vemblesocialmedia-source/vemble"
+                          target="_blank"
+                          rel="noreferrer"
+                        >
+                          Source (AGPL-3.0)
+                        </a>
+                      </div>
+                    )}
                     <div
                       className={clsx(
                         'vemble-sidebar flex flex-col bg-newBgColorInner w-[80px] rounded-[12px] mobile:fixed mobile:top-0 mobile:bottom-0 mobile:start-0 mobile:z-[491] mobile:rounded-none mobile:overflow-y-auto mobile:overflow-x-hidden',
@@ -136,7 +153,7 @@ export const LayoutComponent = ({ children }: { children: ReactNode }) => {
                           <div className="flex justify-center">
                             <Logo />
                           </div>
-                          <TopMenu />
+                          <TopMenu /><button type="button" className="vemble-more" aria-label="More" onClick={(e) => { e.stopPropagation(); setMenuOpen(!menuOpen); }}>•••</button>
                         </div>
                       </div>
                     </div>
