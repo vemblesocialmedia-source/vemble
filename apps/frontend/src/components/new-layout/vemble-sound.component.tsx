@@ -66,7 +66,7 @@ export const VembleSound = () => {
   };
 
   return (
-    <div className="vemble-sound-pill fixed bottom-3 right-3 z-[9999] flex gap-2 items-center text-[11px] rounded-full px-3 py-1.5 bg-newBgColorInner/90 text-newTextColor border border-newBorder backdrop-blur-sm shadow-sm">
+    <div className="vemble-sound-pill fixed bottom-3 right-3 z-[489] flex gap-2 items-center text-[11px] rounded-full px-3 py-1.5 bg-newBgColorInner/90 text-newTextColor border border-newBorder backdrop-blur-sm shadow-sm">
       <a
         href="https://github.com/vemblesocialmedia-source/vemble"
         target="_blank"

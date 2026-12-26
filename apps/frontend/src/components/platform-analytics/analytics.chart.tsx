@@ -52,8 +52,18 @@ export const AnalyticsChart: FC<{
     }
 
     const dark = mode === 'dark';
-    const text = dark ? '#999999' : '#777b7f';
-    const grid = dark ? '#2b2b2b' : '#e7e9eb';
+    const accent = dark ? '#c5ee5c' : '#4d7c0f';
+    const fillTop = dark
+      ? 'rgba(197, 238, 92, 0.24)'
+      : 'rgba(77, 124, 15, 0.16)';
+    const fillBottom = dark
+      ? 'rgba(197, 238, 92, 0)'
+      : 'rgba(77, 124, 15, 0)';
+    const reducedMotion =
+      typeof window !== 'undefined' &&
+      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    const text = dark ? '#9c9990' : '#6f6c64';
+    const grid = dark ? '#2a2926' : '#e5e2da';
 
     const chart = new DrawChart(ref.current, {
       type: 'line',
@@ -63,8 +73,8 @@ export const AnalyticsChart: FC<{
           {
             label: metric.label,
             data: points.map((point) => point.value),
-            borderColor: '#612bd3',
-            borderWidth: 2,
+            borderColor: accent,
+            borderWidth: 2.5,
             // the fill fades over the chart area, known once the chart is laid out
             backgroundColor(context) {
               const { ctx, chartArea } = context.chart;
@@ -77,16 +87,17 @@ export const AnalyticsChart: FC<{
                 0,
                 chartArea.bottom
               );
-              gradient.addColorStop(0, 'rgba(97, 43, 211, 0.15)');
-              gradient.addColorStop(1, 'rgba(97, 43, 211, 0)');
+              gradient.addColorStop(0, fillTop);
+              gradient.addColorStop(1, fillBottom);
               return gradient;
             },
             fill: true,
             tension: 0.3,
             pointRadius: 0,
-            pointHoverRadius: 4,
-            pointHoverBackgroundColor: '#612bd3',
-            pointHoverBorderColor: dark ? '#1e1d1d' : '#ffffff',
+            pointHitRadius: 28,
+            pointHoverRadius: 6,
+            pointHoverBackgroundColor: accent,
+            pointHoverBorderColor: dark ? '#161514' : '#fdfdfd',
             pointHoverBorderWidth: 2,
           },
           {
@@ -104,10 +115,13 @@ export const AnalyticsChart: FC<{
       options: {
         maintainAspectRatio: false,
         responsive: true,
-        animation: false,
+        animation: reducedMotion
+          ? false
+          : { duration: 420, easing: 'easeOutQuart' },
         interaction: {
           mode: 'index',
           intersect: false,
+          axis: 'x',
         },
         scales: {
           x: {
@@ -138,13 +152,13 @@ export const AnalyticsChart: FC<{
         plugins: {
           legend: { display: false },
           tooltip: {
-            backgroundColor: dark ? '#1e1d1d' : '#ffffff',
-            titleColor: dark ? '#ffffff' : '#000000',
-            bodyColor: dark ? '#9c9c9c' : '#777b7f',
+            backgroundColor: dark ? '#1d1c1a' : '#fdfdfd',
+            titleColor: dark ? '#f5f4f0' : '#161514',
+            bodyColor: dark ? '#b8b5ad' : '#57554f',
             borderColor: grid,
             borderWidth: 1,
-            padding: 10,
-            cornerRadius: 8,
+            padding: 12,
+            cornerRadius: 12,
             displayColors: false,
             callbacks: {
               title(items) {
@@ -181,7 +195,7 @@ export const AnalyticsChart: FC<{
           </div>
         )}
       </div>
-      <div className={className || 'h-[320px] mobile:h-[220px]'}>
+      <div className={className || 'h-[320px] mobile:h-[220px] touch-pan-y'}>
         <canvas ref={ref} />
       </div>
     </div>

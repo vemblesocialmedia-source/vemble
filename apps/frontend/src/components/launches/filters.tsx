@@ -364,7 +364,7 @@ export const Filters = () => {
             <div className="text-center flex h-[42px]">
               <div
                 onClick={setToday}
-                className="hover:text-textItemFocused hover:bg-boxFocused py-[3px] px-[9px] flex justify-center items-center rounded-[8px] transition-all cursor-pointer text-[14px] bg-newBgColorInner border border-newTableBorder"
+                className="hover:text-textItemFocused hover:bg-boxFocused py-[3px] px-[12px] flex justify-center items-center rounded-full transition-all cursor-pointer text-[14px] bg-newBgColorInner border border-newTableBorder"
               >
                 {t('today', 'Today')}
               </div>
@@ -436,13 +436,13 @@ export const Filters = () => {
               </svg>
             </div>
           </div>
-          <div className="flex flex-row p-[4px] border border-newTableBorder rounded-[8px] text-[14px] font-[500] mobile:order-1 mobile:w-full mobile:overflow-x-auto">
+          <div className="flex flex-row p-[4px] border border-newTableBorder rounded-full text-[14px] font-[500] mobile:order-1 mobile:w-full mobile:overflow-x-auto">
             {listStateOptions.map((option) => (
               <div
                 key={option.value}
                 onClick={setListStateFilter(option.value)}
                 className={clsx(
-                  'pt-[6px] pb-[5px] cursor-pointer min-w-[80px] px-[12px] text-center rounded-[6px] mobile:flex-1 mobile:min-w-fit mobile:px-[8px] mobile:whitespace-nowrap',
+                  'pt-[6px] pb-[5px] cursor-pointer min-w-[80px] px-[12px] text-center rounded-full transition-all duration-200 mobile:flex-1 mobile:min-w-fit mobile:px-[8px] mobile:whitespace-nowrap',
                   calendar.listState === option.value &&
                     'text-textItemFocused bg-boxFocused'
                 )}
@@ -467,7 +467,7 @@ export const Filters = () => {
         data-tooltip-id="tooltip"
         data-tooltip-content={t('search_posts', 'Search posts')}
         onClick={openSearch}
-        className="mobile:order-2 w-[42px] h-[42px] rounded-[8px] border border-newTableBorder flex justify-center items-center cursor-pointer hover:text-textItemFocused hover:bg-boxFocused"
+        className="mobile:order-2 w-[42px] h-[42px] rounded-full border border-newTableBorder flex justify-center items-center cursor-pointer hover:text-textItemFocused hover:bg-boxFocused transition-all"
       >
         <SearchIcon />
       </div>
@@ -475,27 +475,31 @@ export const Filters = () => {
         <div
           onClick={() => setFiltersOpen(true)}
           className={clsx(
-            'hidden mobile:flex mobile:order-2 relative w-[42px] h-[42px] rounded-[8px] border justify-center items-center cursor-pointer',
+            'hidden mobile:flex mobile:order-2 relative w-[42px] h-[42px] rounded-full border justify-center items-center cursor-pointer transition-all',
             calendar.selectedChannels
-              ? 'border-[#612BD3] text-[#612BD3]'
+              ? 'border-btnPrimary text-newTextColor bg-boxFocused'
               : 'border-newTableBorder'
           )}
         >
           <FilterIcon />
           {calendar.selectedChannels && (
-            <div className="absolute top-[6px] end-[6px] w-[6px] h-[6px] rounded-full bg-[#612BD3]" />
+            <div className="absolute top-[6px] end-[6px] w-[6px] h-[6px] rounded-full bg-btnPrimary" />
           )}
         </div>
       )}
       <div
+        role="tablist"
+        aria-label={t('calendar_view', 'Calendar view')}
         className={clsx(
-          'flex flex-row p-[4px] border border-newTableBorder rounded-[8px] text-[14px] font-[500] mobile:order-1 mobile:flex-1 mobile:overflow-x-auto',
+          'flex flex-row p-[4px] border border-newTableBorder rounded-full text-[14px] font-[500] mobile:order-1 mobile:flex-1 mobile:overflow-x-auto',
           isListView && 'hidden mobile:flex'
         )}
       >
         <div
+          role="tab"
+          aria-selected={calendar.display === 'day'}
           className={clsx(
-            'pt-[6px] pb-[5px] cursor-pointer w-[74px] mobile:w-auto mobile:flex-1 mobile:min-w-fit mobile:px-[6px] mobile:whitespace-nowrap text-center rounded-[6px]',
+            'pt-[6px] pb-[5px] cursor-pointer w-[74px] mobile:w-auto mobile:flex-1 mobile:min-w-fit mobile:px-[6px] mobile:whitespace-nowrap text-center rounded-full transition-all duration-200',
             calendar.display === 'day' && 'text-textItemFocused bg-boxFocused'
           )}
           onClick={setDay}
@@ -503,8 +507,10 @@ export const Filters = () => {
           {t('day', 'Day')}
         </div>
         <div
+          role="tab"
+          aria-selected={calendar.display === 'week'}
           className={clsx(
-            'pt-[6px] pb-[5px] cursor-pointer w-[74px] mobile:w-auto mobile:flex-1 mobile:min-w-fit mobile:px-[6px] mobile:whitespace-nowrap text-center rounded-[6px]',
+            'pt-[6px] pb-[5px] cursor-pointer w-[74px] mobile:w-auto mobile:flex-1 mobile:min-w-fit mobile:px-[6px] mobile:whitespace-nowrap text-center rounded-full transition-all duration-200',
             calendar.display === 'week' && 'text-textItemFocused bg-boxFocused'
           )}
           onClick={setWeek}
@@ -512,8 +518,10 @@ export const Filters = () => {
           {t('week', 'Week')}
         </div>
         <div
+          role="tab"
+          aria-selected={calendar.display === 'month'}
           className={clsx(
-            'pt-[6px] pb-[5px] cursor-pointer w-[74px] mobile:w-auto mobile:flex-1 mobile:min-w-fit mobile:px-[6px] mobile:whitespace-nowrap text-center rounded-[6px]',
+            'pt-[6px] pb-[5px] cursor-pointer w-[74px] mobile:w-auto mobile:flex-1 mobile:min-w-fit mobile:px-[6px] mobile:whitespace-nowrap text-center rounded-full transition-all duration-200',
             calendar.display === 'month' && 'text-textItemFocused bg-boxFocused'
           )}
           onClick={setMonth}
@@ -522,8 +530,10 @@ export const Filters = () => {
         </div>
         {/* the list toggle joins the view switcher on phones */}
         <div
+          role="tab"
+          aria-selected={isListView}
           className={clsx(
-            'hidden mobile:block pt-[6px] pb-[5px] cursor-pointer mobile:flex-1 mobile:min-w-fit mobile:px-[6px] mobile:whitespace-nowrap text-center rounded-[6px]',
+            'hidden mobile:block pt-[6px] pb-[5px] cursor-pointer mobile:flex-1 mobile:min-w-fit mobile:px-[6px] mobile:whitespace-nowrap text-center rounded-full transition-all duration-200',
             isListView && 'text-textItemFocused bg-boxFocused'
           )}
           onClick={setList}
