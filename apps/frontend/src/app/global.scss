@@ -876,3 +876,106 @@ html[dir='rtl'] [dir='ltr'] {
 .preview-comment-cursor {
   cursor: url("data:image/svg+xml,%3Csvg xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22 width%3D%2228%22 height%3D%2228%22 viewBox%3D%220 0 28 28%22%3E%3Cg fill%3D%22none%22 stroke-linecap%3D%22round%22 stroke-linejoin%3D%22round%22%3E%3Cpath d%3D%22M3 4h6M3 24h6M6 4v20%22 stroke%3D%22%23fff%22 stroke-width%3D%224%22%2F%3E%3Cpath d%3D%22M3 4h6M3 24h6M6 4v20%22 stroke%3D%22%23000%22 stroke-width%3D%221.6%22%2F%3E%3Cpath d%3D%22M14 4h10a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-6l-4 3v-3a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z%22 fill%3D%22%23612bd3%22 stroke%3D%22%23fff%22 stroke-width%3D%221.5%22%2F%3E%3Cpath d%3D%22M17 8h6M17 11h4%22 stroke%3D%22%23fff%22 stroke-width%3D%221.5%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E") 6 14, text;
 }
+
+/* Vemble design tokens (original) */
+:root {
+  --vemble-cream: #f1efea;
+  --vemble-card: #fdfdfd;
+  --vemble-ink: #161514;
+  --vemble-lime: #c5ee5c;
+  --vemble-radius: 999px;
+}
+
+body,
+#left-menu,
+.bg-newBgColorInner,
+.bg-newBgLineColor,
+.bg-newTableHeader {
+  transition: background-color 0.35s ease, color 0.35s ease, border-color 0.35s ease;
+}
+
+button.bg-btnPrimary,
+button.bg-btnSimple,
+button.bg-forth,
+button.bg-third,
+button.bg-ai {
+  border-radius: var(--vemble-radius);
+}
+
+/* High-contrast ink on lime accents in dark mode */
+.dark .bg-btnPrimary,
+.dark .bg-forth,
+.dark .bg-ai {
+  color: var(--vemble-ink) !important;
+}
+.dark .bg-btnPrimary svg path,
+.dark .bg-forth svg path,
+.dark .bg-ai svg path {
+  stroke: var(--vemble-ink);
+}
+
+/* Today badge in light-mode Month view: lime fill with ink text */
+.light .bg-newTableTextFocused.text-black {
+  background-color: var(--vemble-lime);
+  color: var(--vemble-ink);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+/* Vemble Slice 2 motion/shell (original) */
+*{font-variant-numeric:tabular-nums}
+@keyframes vemble-rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+main>*{animation:vemble-rise .45s cubic-bezier(.22,1,.36,1) both}
+[role="dialog"],[data-radix-popper-content-wrapper]{animation:vemble-rise .28s cubic-bezier(.22,1,.36,1) both}
+@media (max-width:767px){nav{border-radius:999px}}
+@media (prefers-reduced-motion:reduce){main>*,[role="dialog"]{animation:none!important}}
+
+/* Vemble Slice 2b shell (original) */
+.vemble-sidebar{transition:transform .4s cubic-bezier(.22,1,.36,1),opacity .3s ease}
+#left-menu a,#left-menu button{border-radius:999px;transition:transform .25s ease,background-color .25s ease,color .25s ease}
+#left-menu a:active,#left-menu button:active{transform:scale(.96)}
+[role="tablist"]{border-radius:999px}
+[role="tab"]{border-radius:999px;transition:transform .25s ease,background-color .25s ease}
+@media (min-width:768px) and (max-width:1025px){
+  .vemble-sidebar{display:flex!important;position:static!important;width:80px!important;border-radius:28px!important}
+  .vemble-hamburger{display:none!important}
+}
+@media (max-width:767px){
+  .vemble-shell{padding-bottom:132px!important;box-sizing:border-box}
+  .vemble-hamburger{display:none!important}
+  .vemble-sidebar{display:flex!important;position:fixed!important;inset-inline:12px!important;left:12px!important;right:12px!important;bottom:12px!important;top:auto!important;width:auto!important;height:68px;z-index:492;border-radius:999px!important;overflow:hidden!important;box-shadow:0 12px 32px rgba(0,0,0,.18)}
+  .vemble-sidebar #left-menu{position:static!important;width:100%!important;height:68px;margin:0!important}
+  .vemble-sidebar #left-menu>div{flex-direction:row!important;align-items:center;justify-content:space-around;padding:6px 10px!important;gap:4px!important;height:68px;width:100%}
+  .vemble-sidebar #left-menu>div>div:first-child{display:none!important}
+  .vemble-sidebar #left-menu>div>div{flex-direction:row!important;align-items:center;justify-content:space-around;gap:4px!important;flex:1 1 auto}
+  .vemble-sidebar #left-menu>div>div:last-child{flex:0 0 auto}
+  .vemble-sound-pill{bottom:88px!important;right:12px}
+}
+@media (prefers-reduced-motion:reduce){.vemble-sidebar,#left-menu a,#left-menu button,[role="tab"]{transition:none!important}}
+
+/* Vemble Slice 2c (original) */
+.vemble-more{display:none}
+.vemble-more-sheet{display:none}
+#left-menu a{position:relative;overflow:hidden}
+#left-menu a::before{content:'';position:absolute;inset:4px;border-radius:999px;background:var(--vemble-lime,#c5ee5c);opacity:0;transform:scaleX(.6);transition:transform .38s cubic-bezier(.22,1,.36,1),opacity .25s ease;z-index:-1}
+#left-menu a:hover::before{opacity:.35;transform:scaleX(1)}
+[role="tablist"]{position:relative}
+[role="tab"]{position:relative;z-index:1}
+[role="tab"][aria-selected="true"]{background:var(--vemble-lime,#c5ee5c);color:#161514;transform:translateY(-1px)}
+div.bg-btnSimple.cursor-pointer{border-radius:var(--vemble-radius,999px)}
+@media (max-width:767px){
+  .vemble-shell{padding-bottom:140px!important}
+  .vemble-sidebar{height:72px!important}
+  .vemble-sidebar #left-menu,.vemble-sidebar #left-menu>div{height:72px}
+  .vemble-more{display:flex;align-items:center;justify-content:center;flex:0 0 auto;min-width:40px;height:44px;border-radius:999px;font-size:18px;background:transparent;color:inherit}
+  .vemble-more-sheet{display:flex;position:fixed;left:12px;right:12px;bottom:96px;z-index:493;flex-direction:column;gap:4px;padding:14px;border-radius:24px;background:var(--new-bgColorInner);border:1px solid var(--new-btn-border);box-shadow:0 18px 40px rgba(0,0,0,.22);animation:vemble-rise .32s cubic-bezier(.22,1,.36,1) both}
+  .vemble-more-sheet a{padding:12px 14px;border-radius:999px;color:var(--new-text-color)}
+  .vemble-sound-pill{bottom:96px!important}
+}
+.dark img[src*="no-channels"]{filter:invert(.92) hue-rotate(180deg);border-radius:24px}
+@media (prefers-reduced-motion:reduce){#left-menu a::before,[role="tab"]{transition:none!important}}

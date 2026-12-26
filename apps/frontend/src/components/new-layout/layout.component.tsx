@@ -2,7 +2,7 @@
 
 import React, { ReactNode, useCallback, useEffect, useState } from 'react';
 import { Logo } from '@gitroom/frontend/components/new-layout/logo';
-import { jakartaSans } from '@gitroom/frontend/fonts/plus-jakarta-sans/plus.jakarta.sans.font';
+import { urbanist } from '@gitroom/frontend/fonts/urbanist/urbanist.font';
 const ModeComponent = dynamic(
   () => import('@gitroom/frontend/components/layout/mode.component'),
   {
@@ -100,8 +100,8 @@ export const LayoutComponent = ({ children }: { children: ReactNode }) => {
             <ContinueProvider />
             <div
               className={clsx(
-                'flex flex-col min-h-screen min-w-screen text-newTextColor p-[12px] mobile:p-[8px] mobile:pb-[80px]',
-                jakartaSans.className
+                'vemble-shell flex flex-col min-h-screen min-w-screen text-newTextColor p-[12px] mobile:p-[8px] mobile:pb-[80px]',
+                urbanist.className
               )}
             >
               <div>{user?.admin ? <Impersonate /> : <div />}</div>
@@ -118,9 +118,26 @@ export const LayoutComponent = ({ children }: { children: ReactNode }) => {
                         onClick={() => setMenuOpen(false)}
                       />
                     )}
+                    {menuOpen && (
+                      <div
+                        className="vemble-more-sheet"
+                        onClick={(e) => e.stopPropagation()}
+                      >
+                        <a href="/settings">Settings</a>
+                        <a href="/media">Media</a>
+                        <a href="/analytics">Analytics</a>
+                        <a
+                          href="https://github.com/vemblesocialmedia-source/vemble"
+                          target="_blank"
+                          rel="noreferrer"
+                        >
+                          Source (AGPL-3.0)
+                        </a>
+                      </div>
+                    )}
                     <div
                       className={clsx(
-                        'flex flex-col bg-newBgColorInner w-[80px] rounded-[12px] mobile:fixed mobile:top-0 mobile:bottom-0 mobile:start-0 mobile:z-[491] mobile:rounded-none mobile:overflow-y-auto mobile:overflow-x-hidden',
+                        'vemble-sidebar flex flex-col bg-newBgColorInner w-[80px] rounded-[12px] mobile:fixed mobile:top-0 mobile:bottom-0 mobile:start-0 mobile:z-[491] mobile:rounded-none mobile:overflow-y-auto mobile:overflow-x-hidden',
                         !menuOpen && 'mobile:hidden'
                       )}
                       onClick={() => setMenuOpen(false)}
@@ -136,7 +153,7 @@ export const LayoutComponent = ({ children }: { children: ReactNode }) => {
                           <div className="flex justify-center">
                             <Logo />
                           </div>
-                          <TopMenu />
+                          <TopMenu /><button type="button" className="vemble-more" aria-label="More" onClick={(e) => { e.stopPropagation(); setMenuOpen(!menuOpen); }}>•••</button>
                         </div>
                       </div>
                     </div>
@@ -144,7 +161,7 @@ export const LayoutComponent = ({ children }: { children: ReactNode }) => {
                       {/* relative: the notifications popup spans this bar on phones */}
                       <div className="relative flex bg-newBgColorInner h-[80px] mobile:h-[64px] px-[20px] mobile:px-[12px] gap-[12px] items-center">
                         <button
-                          className="hidden mobile:flex items-center justify-center w-[36px] h-[36px] -ms-[6px] rounded-[8px] text-textItemBlur hover:text-newTextColor hover:bg-boxFocused"
+                          className="vemble-hamburger hidden mobile:flex items-center justify-center w-[36px] h-[36px] -ms-[6px] rounded-[8px] text-textItemBlur hover:text-newTextColor hover:bg-boxFocused"
                           onClick={() => setMenuOpen(true)}
                           aria-label="Open menu"
                         >

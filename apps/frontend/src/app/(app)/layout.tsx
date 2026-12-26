@@ -6,7 +6,7 @@ import 'react-tooltip/dist/react-tooltip.css';
 import '@copilotkit/react-ui/styles.css';
 import LayoutContext from '@gitroom/frontend/components/layout/layout.context';
 import { ReactNode } from 'react';
-import { jakartaSans } from '@gitroom/frontend/fonts/plus-jakarta-sans/plus.jakarta.sans.font';
+import { urbanist } from '@gitroom/frontend/fonts/urbanist/urbanist.font';
 import PlausibleProvider from 'next-plausible';
 import clsx from 'clsx';
 import { VariableContextComponent } from '@gitroom/react/helpers/variable.context';
@@ -26,6 +26,7 @@ import {
 import { HtmlComponent } from '@gitroom/frontend/components/layout/html.component';
 import Script from 'next/script';
 import { ChangeDirClient } from '@gitroom/frontend/components/new-layout/change.dir.client';
+import { VembleSound } from '@gitroom/frontend/components/new-layout/vemble-sound.component';
 
 export default async function AppLayout({ children }: { children: ReactNode }) {
   const cookieStore = await cookies();
@@ -37,6 +38,9 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
     <html>
       <head>
         <link rel="icon" href="/favicon.ico" sizes="any" />
+        <title>Vemble</title>
+        <meta name="theme-color" content="#f1efea" />
+        <link rel="manifest" href="/manifest.webmanifest" />
         {!!process.env.DATAFAST_WEBSITE_ID && (
           <Script
             data-website-id={process.env.DATAFAST_WEBSITE_ID}
@@ -48,7 +52,7 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
       </head>
       <ChangeDirClient />
       <body
-        className={clsx(jakartaSans.className, 'dark text-primary !bg-primary')}
+        className={clsx(urbanist.className, 'dark text-primary !bg-primary')}
       >
         <VariableContextComponent
           storageProvider={
@@ -109,6 +113,7 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
             >
               <LayoutContext>
                 <UtmSaver />
+                <VembleSound />
                 {children}
               </LayoutContext>
             </Plausible>
