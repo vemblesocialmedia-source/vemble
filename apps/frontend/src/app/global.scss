@@ -926,3 +926,11 @@ button.bg-ai {
     animation: none !important;
   }
 }
+
+/* Vemble Slice 2 motion/shell (original) */
+*{font-variant-numeric:tabular-nums}
+@keyframes vemble-rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+main>*{animation:vemble-rise .45s cubic-bezier(.22,1,.36,1) both}
+[role="dialog"],[data-radix-popper-content-wrapper]{animation:vemble-rise .28s cubic-bezier(.22,1,.36,1) both}
+@media (max-width:767px){nav{border-radius:999px}}
+@media (prefers-reduced-motion:reduce){main>*,[role="dialog"]{animation:none!important}}
