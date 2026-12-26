@@ -934,3 +934,26 @@ main>*{animation:vemble-rise .45s cubic-bezier(.22,1,.36,1) both}
 [role="dialog"],[data-radix-popper-content-wrapper]{animation:vemble-rise .28s cubic-bezier(.22,1,.36,1) both}
 @media (max-width:767px){nav{border-radius:999px}}
 @media (prefers-reduced-motion:reduce){main>*,[role="dialog"]{animation:none!important}}
+
+/* Vemble Slice 2b shell (original) */
+.vemble-sidebar{transition:transform .4s cubic-bezier(.22,1,.36,1),opacity .3s ease}
+#left-menu a,#left-menu button{border-radius:999px;transition:transform .25s ease,background-color .25s ease,color .25s ease}
+#left-menu a:active,#left-menu button:active{transform:scale(.96)}
+[role="tablist"]{border-radius:999px}
+[role="tab"]{border-radius:999px;transition:transform .25s ease,background-color .25s ease}
+@media (min-width:768px) and (max-width:1025px){
+  .vemble-sidebar{display:flex!important;position:static!important;width:80px!important;border-radius:28px!important}
+  .vemble-hamburger{display:none!important}
+}
+@media (max-width:767px){
+  .vemble-shell{padding-bottom:132px!important;box-sizing:border-box}
+  .vemble-hamburger{display:none!important}
+  .vemble-sidebar{display:flex!important;position:fixed!important;inset-inline:12px!important;left:12px!important;right:12px!important;bottom:12px!important;top:auto!important;width:auto!important;height:68px;z-index:492;border-radius:999px!important;overflow:hidden!important;box-shadow:0 12px 32px rgba(0,0,0,.18)}
+  .vemble-sidebar #left-menu{position:static!important;width:100%!important;height:68px;margin:0!important}
+  .vemble-sidebar #left-menu>div{flex-direction:row!important;align-items:center;justify-content:space-around;padding:6px 10px!important;gap:4px!important;height:68px;width:100%}
+  .vemble-sidebar #left-menu>div>div:first-child{display:none!important}
+  .vemble-sidebar #left-menu>div>div{flex-direction:row!important;align-items:center;justify-content:space-around;gap:4px!important;flex:1 1 auto}
+  .vemble-sidebar #left-menu>div>div:last-child{flex:0 0 auto}
+  .vemble-sound-pill{bottom:88px!important;right:12px}
+}
+@media (prefers-reduced-motion:reduce){.vemble-sidebar,#left-menu a,#left-menu button,[role="tab"]{transition:none!important}}
