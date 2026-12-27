@@ -1,0 +1,3 @@
+CREATE TABLE IF NOT EXISTS "VembleCodOrder" ("id" TEXT NOT NULL,"organizationId" TEXT NOT NULL,"customer" TEXT NOT NULL,"phone" TEXT NOT NULL,"wilaya" TEXT NOT NULL,"product" TEXT NOT NULL,"price" INTEGER NOT NULL DEFAULT 0,"status" TEXT NOT NULL DEFAULT 'confirmed',"courier" TEXT NOT NULL DEFAULT 'yalidine',"tracking" TEXT NOT NULL,"createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,"updatedAt" TIMESTAMP(3) NOT NULL,CONSTRAINT "VembleCodOrder_pkey" PRIMARY KEY ("id"));
+CREATE INDEX IF NOT EXISTS "VembleCodOrder_organizationId_idx" ON "VembleCodOrder"("organizationId");
+CREATE INDEX IF NOT EXISTS "VembleCodOrder_status_idx" ON "VembleCodOrder"("status");

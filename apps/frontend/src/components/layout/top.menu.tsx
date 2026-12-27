@@ -124,6 +124,11 @@ export const useMenuItem = () => {
       ),
       path: '/media',
     },
+    {
+      name: 'Inbox',
+      icon: (<svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none"><path d="M4 5h16v11H8l-4 4V5z" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round"/></svg>),
+      path: '/inbox',
+    },
   ] satisfies MenuItemInterface[] as MenuItemInterface[];
 
   const secondMenu = [
