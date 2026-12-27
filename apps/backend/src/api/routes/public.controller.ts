@@ -34,6 +34,10 @@ import { AuthService as AccountAuthService } from '@gitroom/backend/services/aut
 import { ReviewAskLinkDto } from '@gitroom/nestjs-libraries/dtos/users/review-ask.dto';
 import { DeletionLinkDto } from '@gitroom/nestjs-libraries/dtos/users/deletion-link.dto';
 import { UploadFactory } from '@gitroom/nestjs-libraries/upload/upload.factory';
+import {
+  ClientApprovalDecisionDto,
+  verifyApprovalToken,
+} from '@gitroom/nestjs-libraries/openai/vemble.caption.helper';
 
 const pump = promisify(pipeline);
 
@@ -146,8 +150,14 @@ export class PublicController {
   }
 
   @Get(`/posts/:id`)
-  async getPreview(@Param('id') id: string) {
+  async getPreview(
+    @Param('id') id: string,
+    @Query('token') token?: string
+  ) {
     const posts = await this._postsService.getPostsRecursively(id, true);
+    const canApproveRoot =
+      posts.length > 0 &&
+      verifyApprovalToken(posts[0].id, posts[0].organizationId, token);
     // comments carry the same settings, the card belongs to the post
     const linkPreview = posts.length
       ? await this._postsService.getPreviewLinkCard(posts[0])
@@ -157,6 +167,7 @@ export class PublicController {
     return posts.map(
       ({ childrenPost, batchId, automationId, ...p }, index) => ({
         ...p,
+        ...(index === 0 ? { canApprove: canApproveRoot } : {}),
         ...(index === 0 && linkPreview?.title ? { linkPreview } : {}),
         ...(p.integration
           ? {
@@ -171,6 +182,14 @@ export class PublicController {
           : {}),
       })
     );
+  }
+
+  @Post(`/posts/:id/decision`)
+  async decidePreviewPost(
+    @Param('id') id: string,
+    @Body() body: ClientApprovalDecisionDto
+  ) {
+    return this._postsService.applyClientDecision(id, body);
   }
 
   @Get(`/posts/:id/comments`)

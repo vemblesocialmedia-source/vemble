@@ -9,11 +9,13 @@ export const CopyClient = () => {
   const toast = useToaster();
   const t = useT();
   const copyToClipboard = useCallback(() => {
+    const url = new URL(window.location.href);
+    url.searchParams.delete('share');
     toast.show(
       t('link_copied_to_clipboard', 'Link copied to clipboard'),
       'success'
     );
-    copy(window.location.href.split?.('?')?.shift()!);
+    copy(url.toString());
   }, []);
   return (
     <Button onClick={copyToClipboard}>

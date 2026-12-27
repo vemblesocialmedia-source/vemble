@@ -41,6 +41,10 @@ import {
 import { RealIP } from 'nestjs-real-ip';
 import { ExtractContentService } from '@gitroom/nestjs-libraries/openai/extract.content.service';
 import { LinkPreviewDto } from '@gitroom/nestjs-libraries/dtos/posts/link.preview.dto';
+import {
+  BrandVoiceDto,
+  GenerateAiCaptionDto,
+} from '@gitroom/nestjs-libraries/openai/vemble.caption.helper';
 
 @ApiTags('Posts')
 @Controller('/posts')
@@ -51,6 +55,35 @@ export class PostsController {
     private _shortLinkService: ShortLinkService,
     private _extractContentService: ExtractContentService
   ) {}
+
+  @Get('/ai-caption/status')
+  async getAiCaptionStatus(@GetOrgFromRequest() org: Organization) {
+    return this._postsService.getAiCaptionStatus(org.id);
+  }
+
+  @Put('/brand-voice')
+  async saveBrandVoice(
+    @GetOrgFromRequest() org: Organization,
+    @Body() body: BrandVoiceDto
+  ) {
+    return this._postsService.saveBrandVoice(org.id, body);
+  }
+
+  @Post('/ai-caption')
+  async generateAiCaption(
+    @GetOrgFromRequest() org: Organization,
+    @Body() body: GenerateAiCaptionDto
+  ) {
+    return this._postsService.generateAiCaption(org.id, body);
+  }
+
+  @Get('/:id/approval-link')
+  async getApprovalLink(
+    @GetOrgFromRequest() org: Organization,
+    @Param('id') id: string
+  ) {
+    return this._postsService.getApprovalLink(org.id, id);
+  }
 
   @Get('/:id/statistics')
   async getStatistics(

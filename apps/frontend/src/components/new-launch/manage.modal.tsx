@@ -46,6 +46,7 @@ import { SelectCustomer } from '@gitroom/frontend/components/launches/select.cus
 import { CopilotPopup } from '@copilotkit/react-ui';
 import { DummyCodeComponent } from '@gitroom/frontend/components/new-launch/dummy.code.component';
 import { CreationMethodBadge } from '@gitroom/frontend/components/launches/creation.method.badge';
+import { VembleAiCaption } from '@gitroom/frontend/components/new-launch/vemble-ai-caption';
 import {
   SettingsIcon,
   SettingsOutlineIcon,
@@ -1159,6 +1160,11 @@ export const ManageModal: FC<AddEditModalProps> = (props) => {
                         </>
                       )}
                     </div>
+                    {!dummy && mobileTab !== 'preview' && (
+                      <VembleAiCaption
+                        existingPostId={existingData?.posts?.[0]?.id}
+                      />
+                    )}
                     <div
                       className={clsx(
                         'flex-1 flex',

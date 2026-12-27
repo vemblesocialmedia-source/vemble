@@ -1,6 +1,6 @@
 'use client';
 
-import { FC, useEffect, useMemo, useRef } from 'react';
+import { FC, useEffect, useMemo, useRef, useState } from 'react';
 import DrawChart from 'chart.js/auto';
 import dayjs from 'dayjs';
 import useCookie from 'react-use-cookie';
@@ -18,7 +18,33 @@ export const AnalyticsChart: FC<{
 }> = ({ metric, className }) => {
   const t = useT();
   const [mode] = useCookie('mode', 'dark');
+  const [domDark, setDomDark] = useState(mode === 'dark');
   const ref = useRef<HTMLCanvasElement>(null);
+
+  useEffect(() => {
+    const syncTheme = () => {
+      const hasDark =
+        document.body.classList.contains('dark') ||
+        document.documentElement.classList.contains('dark');
+      const hasLight =
+        document.body.classList.contains('light') ||
+        document.documentElement.classList.contains('light');
+      if (hasDark) setDomDark(true);
+      else if (hasLight) setDomDark(false);
+      else setDomDark(mode === 'dark');
+    };
+    syncTheme();
+    const observer = new MutationObserver(syncTheme);
+    observer.observe(document.body, {
+      attributes: true,
+      attributeFilter: ['class'],
+    });
+    observer.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ['class'],
+    });
+    return () => observer.disconnect();
+  }, [mode]);
 
   const points = useMemo(
     () =>
@@ -51,7 +77,7 @@ export const AnalyticsChart: FC<{
       return;
     }
 
-    const dark = mode === 'dark';
+    const dark = domDark;
     const accent = dark ? '#c5ee5c' : '#4d7c0f';
     const fillTop = dark
       ? 'rgba(197, 238, 92, 0.24)'
@@ -180,7 +206,7 @@ export const AnalyticsChart: FC<{
     });
 
     return () => chart.destroy();
-  }, [points, average, metric, mode]);
+  }, [points, average, metric, domDark]);
 
   return (
     <div className="flex flex-col gap-[12px]">
