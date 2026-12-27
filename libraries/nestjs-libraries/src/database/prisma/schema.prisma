@@ -1950,3 +1950,20 @@ model Announcement {
   color       AnnouncementColor @default(INFO)
   createdAt   DateTime          @default(now())
 }
+
+model VembleCodOrder {
+  id String @id @default(uuid())
+  organizationId String
+  customer String
+  phone String
+  wilaya String
+  product String
+  price Int @default(0)
+  status String @default("confirmed")
+  courier String @default("yalidine")
+  tracking String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  @@index([organizationId])
+  @@index([status])
+}
